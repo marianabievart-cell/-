@@ -1,0 +1,18 @@
+# Подхватывается автоматически рядом с официальным docker-compose.yaml Airflow.
+# Библиотеки pandas/openpyxl ставятся только в worker (он выполняет задачи).
+# Чтобы DataLens обновлялся сам, раскомментируйте VV_PG_DSN и укажите PostgreSQL, доступный из интернета.
+x-mounts: &mounts
+  volumes: ["./data:/opt/airflow/data", "./sql:/opt/airflow/sql", "./output:/opt/airflow/output"]
+
+services:
+  airflow-apiserver:
+    <<: *mounts
+  airflow-scheduler:
+    <<: *mounts
+  airflow-dag-processor:
+    <<: *mounts
+  airflow-worker:
+    <<: *mounts
+    environment:
+      _PIP_ADDITIONAL_REQUIREMENTS: "pandas openpyxl"
+      # VV_PG_DSN: "postgresql://user:password@host:5432/dbname"
